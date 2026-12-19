@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} — QuizCraft{% endblock %}
+
+{% block content %}
+<style>
+    .quiz-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    .quiz-kicker {
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--primary);
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+    .quiz-layout {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 24px;
+        align-items: start;
+    }
+    @media (max-width: 860px) {
+        .quiz-layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 16px;
+    }
+    .q-title { margin: 0 0 14px; font-size: 18px; }
+    .option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        margin-top: 8px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    .option:hover { border-color: #a5b4fc; background: #fafbff; }
+    .result-box { text-align: center; }
+    .result-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: var(--success-bg);
+        color: var(--success-text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .result-percent {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--primary);
+        background: var(--primary-soft);
+        border-radius: 10px;
+        padding: 12px;
+        margin: 14px 0 8px;
+    }
+    .status-pill {
+        display: inline-block;
+        background: var(--success-bg);
+        color: var(--success-text);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin: 10px 0 16px;
+    }
+</style>
+
+<div class="quiz-header">
+    <div>
+        <div class="quiz-kicker">Проходження / GET /quiz/{{ quiz.id }}</div>
+        <h1 style="margin: 0; font-size: 28px;">Вікторина: {{ quiz.title }}</h1>
+    </div>
+    <a href="/" class="btn">← До каталогу</a>
+</div>
+
+<div class="quiz-layout">
+    <div>
+        <form method="post">
+            {% for q in questions %}
+                <div class="panel">
+                    <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">
+                        Запитання {{ loop.index }} з {{ total }}
+                    </div>
+                    <h2 class="q-title">{{ q.question_text }}</h2>
+
+                    {% for opt_key, opt_val in [('a', q.option_a), ('b', q.option_b), ('c', q.option_c), ('d', q.option_d)] %}
+                        <label class="option">
+                            <input type="radio"
+                                   name="q_{{ q.id }}"
+                                   value="{{ opt_key }}"
+                                   {% if user_answers.get(q.id) == opt_key %}checked{% endif %}>
+                            <strong>{{ opt_key|upper }})</strong>
+                            <span>{{ opt_val }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Завершити вікторину</button>
+        </form>
+    </div>
+
+    <aside class="panel result-box">
+        <div class="quiz-kicker">Підсумок / Результат</div>
+        {% if score is not none %}
+            <div class="result-badge">✓</div>
+            <h2 style="margin: 0 0 6px; font-size: 20px;">Вікторину завершено!</h2>
+            <div style="font-size: 14px; color: var(--muted);">
+                Ваш результат: {{ score }} із {{ total }} балів ({{ percentage }}%)
+            </div>
+            <div class="result-percent">{{ percentage }}%</div>
+            <div style="font-size: 13px; color: var(--muted);">{{ score }} із {{ total }} балів</div>
+            <div><span class="status-pill">Тест успішно складено</span></div>
+            <a href="/" class="btn" style="width: 100%;">Повернутися до каталогу</a>
+        {% else %}
+            <p style="color: var(--muted); font-size: 14px; margin: 8px 0 18px;">
+                Оберіть варіанти відповідей ліворуч та натисніть «Завершити вікторину», щоб побачити результат.
+            </p>
+            <a href="/" class="btn" style="width: 100%;">Повернутися до каталогу</a>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

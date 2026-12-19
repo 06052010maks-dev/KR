@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}QuizCraft — Каталог вікторин{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, #2e236c 0%, #3730a3 100%);
+        color: #fff;
+        border-radius: 16px;
+        padding: 36px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+    }
+    .hero-kicker {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.75;
+        margin-bottom: 10px;
+    }
+    .hero h1 {
+        margin: 0 0 12px;
+        font-size: 34px;
+        line-height: 1.15;
+    }
+    .hero p {
+        margin: 0 0 22px;
+        max-width: 520px;
+        color: #e0e7ff;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-light { background: #fff; color: #312e81; border-color: #fff; }
+    .btn-dark-outline {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.25);
+    }
+    .stats-box {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px;
+        padding: 20px 24px;
+        min-width: 260px;
+    }
+    .stats-title { font-size: 11px; letter-spacing: 0.06em; opacity: 0.8; margin-bottom: 12px; }
+    .stats-nums { display: flex; gap: 28px; margin-bottom: 12px; }
+    .stats-num { font-size: 28px; font-weight: 700; line-height: 1.1; }
+    .stats-sub { font-size: 12px; opacity: 0.85; }
+    .catalog-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+    .catalog-top h2 { margin: 0 0 4px; font-size: 24px; }
+    .catalog-top p { margin: 0; color: var(--muted); font-size: 14px; }
+    .search-form { display: flex; gap: 8px; }
+    .search-input {
+        padding: 9px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #fff;
+        font-size: 14px;
+        width: 240px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+    .chip {
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: #334155;
+    }
+    .chip.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+        gap: 18px;
+    }
+    .card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+    .code-badge {
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+    .cat-badge {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 999px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+    .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .card .btn { width: 100%; }
+</style>
+
+<section class="hero">
+    <div>
+        <div class="hero-kicker">QuizCraft / Навчання через практику</div>
+        <h1>Платформа інтерактивних<br>онлайн-вікторин</h1>
+        <p>Проходьте тематичні тести, створюйте власні опитування та відстежуйте результати в реальному часі.</p>
+        <div class="hero-actions">
+            <a href="#catalog-section" class="btn btn-light">Обрати вікторину</a>
+            <a href="/create" class="btn btn-dark-outline">Створити тест</a>
+        </div>
+    </div>
+    <div class="stats-box">
+        <div class="stats-title">Каталог у цифрах</div>
+        <div class="stats-nums">
+            <div>
+                <div class="stats-num">{{ "%02d"|format(stats.total_quizzes) }}</div>
+                <div class="stats-sub">вікторини</div>
+            </div>
+            <div>
+                <div class="stats-num">{{ stats.total_questions }}</div>
+                <div class="stats-sub">запитань</div>
+            </div>
+        </div>
+        <div class="stats-sub">{{ stats.total_categories }} тематичні категорії</div>
+    </div>
+</section>
+
+<section id="catalog-section">
+    <div class="catalog-top">
+        <div>
+            <h2>Каталог вікторин</h2>
+            <p>Знайдіть тест за темою або назвою.</p>
+        </div>
+        <form class="search-form" method="get" action="/">
+            {% if selected_category and selected_category != "Усі" %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+            <input type="text" name="q" class="search-input" placeholder="Пошук за назвою..." value="{{ search_query }}">
+            <button type="submit" class="btn btn-primary btn-sm">Знайти</button>
+        </form>
+    </div>
+
+    <div class="filters">
+        {% for cat in categories %}
+            <a href="/?category={{ cat }}{% if search_query %}&q={{ search_query }}{% endif %}"
+               class="chip {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="grid">
+        {% for quiz in quizzes %}
+            <article class="card">
+                <div>
+                    <div class="card-top">
+                        <span class="code-badge">{{ quiz.code }}</span>
+                        <span class="cat-badge">{{ quiz.category }}</span>
+                    </div>
+                    <h3>{{ quiz.title }}</h3>
+                    <p>{{ quiz.description }}</p>
+                </div>
+                <div>
+                    <div class="meta">{{ quiz.questions_count }} питань • {{ quiz.duration_minutes }} хв</div>
+                    <a href="/quiz/{{ quiz.id }}" class="btn btn-outline-primary">Пройти вікторину</a>
+                </div>
+            </article>
+        {% else %}
+            <p>За вашим запитом вікторин не знайдено.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

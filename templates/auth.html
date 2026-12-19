@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Вхід і реєстрація — QuizCraft{% endblock %}
+
+{% block content %}
+<style>
+    .auth-kicker {
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--primary);
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+    .tabs {
+        display: inline-flex;
+        gap: 6px;
+        background: #eef2ff;
+        padding: 4px;
+        border-radius: 10px;
+        margin: 16px 0 24px;
+    }
+    .tab-btn {
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+    }
+    .tab-btn.active {
+        background: var(--primary);
+        color: #fff;
+    }
+    .auth-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 24px;
+    }
+    .card-box {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #334155;
+    }
+    .field input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+    }
+    .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    @media (max-width: 600px) {
+        .two-col { grid-template-columns: 1fr; }
+    }
+    .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 10px;
+    }
+</style>
+
+<div class="auth-kicker">Обліковий запис / GET/POST /login · GET/POST /register</div>
+<h1 style="margin: 0 0 6px; font-size: 30px;">Вхід і реєстрація</h1>
+<p style="margin: 0; color: var(--muted);">Увійдіть до свого облікового запису або створіть новий.</p>
+
+<div class="tabs">
+    <a href="/login" class="tab-btn {% if mode == 'login' %}active{% endif %}">Вхід у систему</a>
+    <a href="/register" class="tab-btn {% if mode == 'register' %}active{% endif %}">Реєстрація нового користувача</a>
+</div>
+
+<div class="auth-grid">
+    <div class="card-box">
+        <div class="auth-kicker">Вхід</div>
+        <h2 style="margin: 0 0 18px; font-size: 20px;">Вхід у систему</h2>
+        <form method="post" action="/login">
+            <div class="field">
+                <label for="identifier">Логін або Email</label>
+                <input id="identifier" type="text" name="identifier" placeholder="Макс або maks@example.com" required>
+            </div>
+            <div class="field">
+                <label for="login-password">Пароль</label>
+                <input id="login-password" type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Увійти</button>
+        </form>
+    </div>
+
+    <div class="card-box">
+        <div class="auth-kicker">Реєстрація</div>
+        <h2 style="margin: 0 0 18px; font-size: 20px;">Реєстрація нового користувача</h2>
+        <form method="post" action="/register">
+            <div class="two-col">
+                <div class="field">
+                    <label for="username">Ім'я користувача</label>
+                    <input id="username" type="text" name="username" placeholder="maks_quiz" required>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" name="email" placeholder="maks@example.com" required>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="field">
+                    <label for="reg-password">Пароль</label>
+                    <input id="reg-password" type="password" name="password" placeholder="••••••••" required>
+                </div>
+                <div class="field">
+                    <label for="confirm-password">Підтвердження пароля</label>
+                    <input id="confirm-password" type="password" name="confirm_password" placeholder="••••••••" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Зареєструватися</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

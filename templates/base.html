@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}QuizCraft{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #3730a3;
+            --primary-dark: #312e81;
+            --primary-soft: #eef2ff;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --error-bg: #fee2e2;
+            --error-text: #991b1b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        a { color: inherit; text-decoration: none; }
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .brand-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: var(--primary);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #475569;
+            font-weight: 500;
+        }
+        .nav-link.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .user-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+        }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline-primary {
+            border-color: #c7d2fe;
+            color: var(--primary);
+            background: #fff;
+        }
+        .btn-danger-outline {
+            border-color: #fecaca;
+            color: #dc2626;
+            background: #fff;
+        }
+        .btn-danger-outline:hover { background: #fef2f2; }
+        .container {
+            max-width: 1180px;
+            margin: 28px auto 48px;
+            padding: 0 24px;
+        }
+        .flash {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .flash-success {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid #bbf7d0;
+        }
+        .flash-error {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid #fecaca;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/" class="brand">
+            <span class="brand-badge">Q</span>
+            <span>QuizCraft</span>
+        </a>
+        <nav>
+            <a href="/" class="nav-link {% if active_page == 'catalog' %}active{% endif %}">Каталог</a>
+            <a href="/create" class="nav-link {% if active_page == 'create' %}active{% endif %}">Створити вікторину</a>
+            {% if is_admin %}
+                <a href="/admin" class="nav-link {% if active_page == 'admin' %}active{% endif %}">Адмін-панель</a>
+            {% endif %}
+        </nav>
+        <div class="user-box">
+            {% if current_user %}
+                <span>Вітаємо, <strong>{{ current_user }}</strong>!</span>
+                <a href="/logout" class="btn btn-sm">Вийти</a>
+            {% else %}
+                <a href="/login" class="btn btn-sm">Увійти</a>
+                <a href="/register" class="btn btn-primary btn-sm">Реєстрація</a>
+            {% endif %}
+        </div>
+    </header>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

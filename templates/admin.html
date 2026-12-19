@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Адмін-панель — QuizCraft{% endblock %}
+
+{% block content %}
+<style>
+    .top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    .kicker {
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--primary);
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .kpi-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+    }
+    .kpi-num { font-size: 28px; font-weight: 800; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 13px; color: var(--muted); }
+    .table-box {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        overflow-x: auto;
+    }
+    .table-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    th, td {
+        text-align: left;
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--border);
+    }
+    th {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+    .cat-pill {
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+    .actions-cell {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+</style>
+
+<div class="top-row">
+    <div>
+        <div class="kicker">Керування / GET /admin · POST /admin/delete</div>
+        <h1 style="margin: 0; font-size: 30px;">Панель керування вікторинами (CRUD)</h1>
+    </div>
+    <a href="/create" class="btn btn-primary">+ Додати нову вікторину</a>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kicker">01 / Записів</div>
+        <div class="kpi-num">{{ stats.total_quizzes }}</div>
+        <div class="kpi-sub">Усього вікторин</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kicker">02 / Запитань</div>
+        <div class="kpi-num">{{ stats.total_questions }}</div>
+        <div class="kpi-sub">Усього запитань у БД</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kicker">03 / Проходжень</div>
+        <div class="kpi-num">{{ stats.total_attempts }}</div>
+        <div class="kpi-sub">Пройдено спроб</div>
+    </div>
+</div>
+
+<div class="table-box">
+    <div class="table-top">
+        <strong>Записи в SQLite</strong>
+        <span class="cat-pill">{{ quizzes|length }} записів</span>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Назва вікторини</th>
+                <th>Категорія</th>
+                <th>Кількість питань</th>
+                <th>Автор</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for quiz in quizzes %}
+                <tr>
+                    <td>#{{ quiz.id }}</td>
+                    <td><strong>{{ quiz.title }}</strong></td>
+                    <td><span class="cat-pill">{{ quiz.category }}</span></td>
+                    <td>{{ quiz.questions_count }}</td>
+                    <td>{{ quiz.author }}</td>
+                    <td class="actions-cell">
+                        <a href="/admin/edit/{{ quiz.id }}" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                        <form method="post"
+                              action="/admin/delete/{{ quiz.id }}"
+                              style="display: inline;"
+                              onsubmit="return confirm('Ви дійсно бажаєте видалити вікторину «{{ quiz.title }}» та всі пов\'язані запитання?');">
+                            <button type="submit" class="btn btn-sm btn-danger-outline">Видалити</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" style="color: var(--muted);">У базі даних поки немає вікторин.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
